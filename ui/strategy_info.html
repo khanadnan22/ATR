@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Strategy Master</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --card-bg: #ffffff;
+            
+            /* Flowchart Colors */
+            --flow-start: #3b82f6;
+            --flow-decision: #f59e0b;
+            --flow-process: #8b5cf6;
+            --flow-action: #10b981;
+            --flow-exit: #ef4444;
+            --flow-line: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        /* Navigation Tabs */
+        .tab-nav {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: center;
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .tab-button {
+            background-color: transparent;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-button:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+        .tab-button.active {
+            background-color: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Page Layout */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .page-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; color: var(--text-main); letter-spacing: -0.02em; }
+        .header p { color: var(--text-muted); font-size: 1.15rem; }
+
+        /* Widgets Page (Page 1) */
+        .widget-row { display: flex; flex-wrap: wrap; gap: 25px; margin-bottom: 25px; }
+        .widget { 
+            background: var(--card-bg); 
+            border-radius: 16px; 
+            padding: 30px; 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); 
+            flex: 1; 
+            min-width: 300px; 
+            border-top: 5px solid var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+        .widget:hover { transform: translateY(-3px); }
+        .widget.setup { border-top-color: var(--flow-decision); }     
+        .widget.entry { border-top-color: var(--flow-start); }     
+        .widget.risk { border-top-color: var(--flow-process); }      
+        .widget.exit { border-top-color: var(--flow-action); }      
+        
+        .widget h2 { margin-top: 0; font-size: 1.4rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 25px; }
+        .step { display: flex; align-items: flex-start; margin-bottom: 20px; }
+        .step-icon { 
+            background: #f1f5f9; color: var(--text-muted); font-weight: bold; width: 32px; height: 32px; 
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 15px; flex-shrink: 0; 
+        }
+        .entry .step-icon { background: #eff6ff; color: var(--accent); }
+        .exit .step-icon { background: #ecfdf5; color: var(--flow-action); }
+        .step-content strong { display: block; font-size: 1.1rem; margin-bottom: 4px; }
+        .step-content p { margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION TABS -->
+    <div class="tab-nav">
+        <button class="tab-button active" onclick="openPage(event, 'Page1')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+            Strategy Info
+        </button>
+        <button class="tab-button" onclick="openPage(event, 'Page2')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+            Visual Flowchart
+        </button>
+    </div>
+
+    <!-- PAGE 1: STRATEGY INFO -->
+    <div id="Page1" class="page-content active">
+        <div class="dashboard">
+            <div class="header">
+                <h1>Strategy Dashboard</h1>
+                <p>The visual explanation of execution logic and risk sizing.</p>
+            </div>
+            
+            <div class="widget-row">
+                <div class="widget setup">
+                    <h2>1. Morning Setup (9:15 AM)</h2>
+                    <div class="step"><div class="step-icon">1</div>
+                        <div class="step-content"><strong>Environment Checks</strong>
+                            <p>Verify VIX is above 18 and today is not an Expiry or Event Day.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="widget entry">
+                    <h2>2. Entry Triggers (9:30 AM)</h2>
+                    <div class="step"><div class="step-icon">2</div>
+                        <div class="step-content"><strong>Price Breakout</strong><p>Nifty & BankNifty break Prev High.</p></div>
+                    </div>
+                    <div class="step"><div class="step-icon">3</div>
+                        <div class="step-content"><strong>Volume Confirmation</strong><p>Nifty Vol > 1.5x of 5-day Avg.</p></div>
+                    </div>
+                    <div class="step"><div class="step-icon">4</div>
+                        <div class="step-content"><strong>Strong Trend</strong><p>ADX(14) > 25.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget-row">
+                <div class="widget risk">
+                    <h2>3. Position Sizing</h2>
+                    <div class="step"><div class="step-icon">5</div>
+                        <div class="step-content"><strong>Calculate Quantity (ATR)</strong>
+                            <p>Allocate Lots based on 5-Period Option ATR. Higher ATR = Fewer Lots.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget exit">
+                    <h2>4. Trade Management</h2>
+                    <div class="step"><div class="step-icon" style="background:#fef3c7; color:#d97706;">A</div>
+                        <div class="step-content"><strong>Target Hit (Entry + 1.5 ATR)</strong><p>Sell 50% & Trail SL.</p></div>
+                    </div>
+                    <div class="step"><div class="step-icon" style="background:#fee2e2; color:#dc2626;">B</div>
+                        <div class="step-content"><strong>SL Hit (Entry - 0.75 ATR)</strong><p>Sell remaining position.</p></div>
+                    </div>
+                    <div class="step"><div class="step-icon" style="background:#e0e7ff; color:#4f46e5;">C</div>
+                        <div class="step-content"><strong>Time == 3:15 PM</strong><p>Square Off Everything.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: WORKFLOW DIAGRAM -->
+    <div id="Page2" class="page-content">
+        <div class="dashboard">
+            <div class="header">
+                <h1>Execution Flowchart</h1>
+                <p>A standard workflow diagram of the algorithmic condition logic.</p>
+            </div>
+            
+            <div style="background: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06); text-align: center;">
+                <!-- Source code for Mermaid (hidden) -->
+                <div id="mermaid-container" style="display: none;">
+graph TD
+classDef start fill:#3b82f6,stroke:#2563eb,stroke-width:2px,color:white;
+classDef decision fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:white;
+classDef process fill:#8b5cf6,stroke:#7c3aed,stroke-width:2px,color:white;
+classDef action fill:#10b981,stroke:#059669,stroke-width:2px,color:white;
+classDef exit fill:#ef4444,stroke:#dc2626,stroke-width:2px,color:white;
+
+Start(["Start 9:15 AM"]):::start --> CheckVIX{"VIX > 18 & Not Expiry?"}:::decision
+CheckVIX -- No --> Exit1(["Exit: Do Not Trade"]):::exit
+CheckVIX -- Yes --> Wait930["Wait for 9:30 AM"]:::process
+
+Wait930 --> FetchData["Fetch 15-min Data"]:::process
+FetchData --> CheckBreakout{"Price Breakout Valid?"}:::decision
+
+CheckBreakout -- No --> Exit2(["Exit"]):::exit
+CheckBreakout -- Yes --> CheckVol{"Volume > 1.5x?"}:::decision
+
+CheckVol -- No --> Exit3(["Exit"]):::exit
+CheckVol -- Yes --> CheckADX{"ADX > 25?"}:::decision
+
+CheckADX -- No --> Exit4(["Exit"]):::exit
+CheckADX -- Yes --> CalcATR["Calculate Option ATR"]:::process
+
+CalcATR --> GetLots["Determine Quantity"]:::process
+GetLots --> BuyOption["BUY ATM Option"]:::action
+BuyOption --> Monitor["Monitor Live Price"]:::process
+
+Monitor --> CheckTarget{"Target Hit (+1.5 ATR)?"}:::decision
+CheckTarget -- Yes --> SellHalf["Sell 50% & Trail SL"]:::action
+SellHalf --> Monitor
+
+CheckTarget -- No --> CheckSL{"SL Hit (-0.75 ATR)?"}:::decision
+CheckSL -- Yes --> SellAll["Sell Remaining Qty"]:::exit
+
+CheckSL -- No --> CheckTime{"Time == 3:15 PM?"}:::decision
+CheckTime -- No --> Monitor
+CheckTime -- Yes --> EODExit["Square Off All"]:::exit
+
+SellAll --> Done(["Done for the Day"]):::start
+EODExit --> Done
+                </div>
+                <!-- Rendered output -->
+                <div id="mermaid-render-output"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script to Handle Tabs & Mermaid -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+        window.openPage = async function(evt, pageName) {
+            var i, pagecontent, tabbuttons;
+            
+            pagecontent = document.getElementsByClassName("page-content");
+            for (i = 0; i < pagecontent.length; i++) {
+                pagecontent[i].classList.remove("active");
+            }
+            
+            tabbuttons = document.getElementsByClassName("tab-button");
+            for (i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].classList.remove("active");
+            }
+            
+            document.getElementById(pageName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+
+            // Manually render Mermaid only when the diagram tab is opened to prevent layout crashes
+            if (pageName === 'Page2') {
+                const el = document.getElementById('mermaid-container');
+                const out = document.getElementById('mermaid-render-output');
+                if (!el.getAttribute('data-processed')) {
+                    try {
+                        // Mermaid parses the pure text and renders an SVG into the out div
+                        const { svg } = await mermaid.render('mermaidGraph', el.textContent.trim());
+                        out.innerHTML = svg;
+                        el.setAttribute('data-processed', 'true');
+                    } catch (e) {
+                        console.error('Mermaid error:', e);
+                        out.innerHTML = "<p style='color:red;'>Error rendering flowchart.</p>";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
